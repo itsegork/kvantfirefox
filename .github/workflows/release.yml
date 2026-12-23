@@ -1,0 +1,35 @@
+name: Firefox release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build and verify
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          npm ci --ignore-scripts
+          npm run build
+          git diff --exit-code -- kvantfirefox.user.js
+          cd dist
+          zip -j "../kvantfirefox-$version.zip" manifest.json background.js content.js content.css
+      - name: Publish ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" kvantfirefox-*.zip --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

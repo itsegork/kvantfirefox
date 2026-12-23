@@ -1,17 +1,47 @@
 # Квантастика — копирование темы урока в Firefox
 
-Расширение или пользовательский скрипт добавляют в ERP кнопку **«Копировать тему урока»**
+Кнопка **«Копировать тему урока»** добавляет в буфер обмена название группы или имя ученика и тему занятия.
 
-## Как установить скрипт в Firefox
+## Занятия без группы
 
-1. Установите [Violentmonkey из каталога дополнений Firefox](https://addons.mozilla.org/ru/firefox/addon/violentmonkey/). Он управляет пользовательскими скриптами.
-2. В том же браузере откройте [kvantfirefox.user.js](https://raw.githubusercontent.com/itsegork/kvantfirefox/main/kvantfirefox.user.js).
-3. В окне Violentmonkey проверьте, что скрипт предназначен для `erp.kvantastica.ru`, и подтвердите установку.
-4. Войдите в [ERP Квантастики](https://erp.kvantastica.ru/admin/teacher-study) под учётной записью преподавателя. Если расписание уже открыто, обновите страницу.
+Теперь тему нулевого урока, догона или отработки без группы можно скопировать прямо из расписания. Если в таблице «Прогресс урока» указан один ученик, его имя займёт место названия группы. Если учеников несколько, появится подсказка скопировать данные вручную. Буфер обмена останется без изменений.
 
-## Как установить самостоятельное расширение
-Расширение будет опубликовано на addons.mozilla.org. Ожидаем одобрения Mozilla
+При поиске ученика может открыться фоновая вкладка ERP. Она закроется после поиска или через 20 секунд.
+
+## Установка
+
+Выберите один из двух вариантов. Для повседневной работы рекомендуем Violentmonkey.
+
+### Через Violentmonkey
+
+1. Установите [Violentmonkey для Firefox](https://addons.mozilla.org/ru/firefox/addon/violentmonkey/).
+2. В Firefox откройте [скрипт kvantfirefox.user.js](https://raw.githubusercontent.com/itsegork/kvantfirefox/main/kvantfirefox.user.js).
+3. Подтвердите установку в Violentmonkey. Скрипту нужны разрешения на открытие вкладки и запись в буфер обмена.
+
+### Временная установка расширения в Firefox на компьютере
+
+1. Скачайте архив `kvantfirefox-*.zip` из раздела [Releases](https://github.com/itsegork/kvantfirefox/releases/latest). Распаковывать архив не нужно.
+2. Откройте в Firefox `about:debugging#/runtime/this-firefox`.
+3. Нажмите «Загрузить временное дополнение» и выберите скачанный ZIP-архив.
+4. Обновите страницу ERP.
+
+После перезапуска Firefox временное дополнение придётся загрузить заново.
+
+## Обновление
+
+- **Violentmonkey.** Откройте [актуальную версию скрипта](https://raw.githubusercontent.com/itsegork/kvantfirefox/main/kvantfirefox.user.js), подтвердите обновление и перезагрузите страницу ERP.
+- **Временное дополнение.** Скачайте новый ZIP-архив из [Releases](https://github.com/itsegork/kvantfirefox/releases/latest). На странице `about:debugging#/runtime/this-firefox` удалите предыдущую временную версию, загрузите новый архив и обновите страницу ERP.
+
+## Формат текста
+
+Перед знаком `/` стоит название группы или имя ученика, после него — тема урока. Регистр букв сохраняется. Форматирование и точка в конце темы удаляются.
+
+> Ученик Учеников / Урок: (1 из 120) High Online. Scratch. Название урока
+
+## История изменений
+
+Изменения по версиям описаны в [CHANGELOG.md](./CHANGELOG.md).
 
 ---
 
-Версия для Firefox основана на [расширении для Chrome от Zanoz3a](https://github.com/Zanoz3a/kvantExtensions).
+Версия для Firefox основана на [оригинальном расширении для Chrome от Zanoz3a](https://github.com/Zanoz3a/kvantExtensions).

@@ -1,21 +1,24 @@
-export type StudentResult =
+import { text } from './dom';
+
+type StudentResult =
   | { kind: 'student'; name: string }
   | { kind: 'multiple' | 'unavailable' | 'empty' };
 
 export function getStudent(block: HTMLElement): StudentResult {
-  const tables = block.querySelectorAll<HTMLTableElement>('.tab-content table');
-  for (const table of tables) {
+  for (const table of block.querySelectorAll<HTMLTableElement>('.tab-content table')) {
     const headers = Array.from(table.querySelectorAll('thead th'));
-    const column = headers.findIndex(cell => cell.textContent?.trim() === 'Ученик');
+    const column = headers.findIndex(cell => text(cell) === 'Ученик');
     if (column < 0) continue;
 
-    const names = Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody tr'))
-      .filter(row => row.cells.length === headers.length)
-      .map(row => row.cells[column]?.textContent?.replace(/\s+/g, ' ').trim() ?? '')
-      .filter(Boolean);
-    if (names.length > 1) return { kind: 'multiple' };
-    if (names.length === 1) return { kind: 'student', name: names[0] };
-    return { kind: 'empty' };
+    let name = '';
+    for (const row of table.querySelectorAll<HTMLTableRowElement>('tbody tr')) {
+      if (row.cells.length !== headers.length) continue;
+      const value = text(row.cells[column]);
+      if (!value) continue;
+      if (name) return { kind: 'multiple' };
+      name = value;
+    }
+    return name ? { kind: 'student', name } : { kind: 'empty' };
   }
   return { kind: 'unavailable' };
 }

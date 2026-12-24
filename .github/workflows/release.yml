@@ -25,8 +25,7 @@ jobs:
           version=$(node -p "require('./package.json').version")
           test "$GITHUB_REF_NAME" = "v$version"
           npm ci --ignore-scripts
-          npm run build
-          git diff --exit-code -- kvantfirefox.user.js
+          npm test
           cd dist
           zip -j "../kvantfirefox-$version.zip" manifest.json background.js content.js content.css
       - name: Publish ZIP

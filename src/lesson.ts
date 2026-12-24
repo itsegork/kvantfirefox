@@ -1,52 +1,43 @@
+import type { LessonReply } from './bridge';
+import { text } from './dom';
 import { getStudent } from './student';
 
-export type CopyResult = string | null | { message: string };
-
-function normalize(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
+function groupName(root: Element): string | undefined {
+  const group = Array.from(root.querySelectorAll('.block-options div'), text)
+    .find(line => line.startsWith('Группа:'));
+  const name = group?.slice('Группа:'.length).trim();
+  return name && !/^[—–-]$/.test(name) ? name : undefined;
 }
 
-export function getLessonText(block: HTMLElement): string | null {
-  const options = block.querySelector('.block-options');
-  const group = Array.from(options?.querySelectorAll('div') ?? [])
-    .map(element => normalize(element.textContent ?? ''))
-    .find(text => text.startsWith('Группа:'));
-  const lesson = Array.from(block.querySelectorAll('h4'))
-    .map(element => normalize(element.textContent ?? ''))
-    .find(text => text.startsWith('Урок:'));
-
-  if (!group || !lesson) return null;
-
-  const name = group.slice('Группа:'.length).trim();
-  const topic = lesson.replace(/\.$/, '');
-
-  return name && topic ? `${name} / ${topic}` : null;
+export function formatLesson(topic?: string, name?: string): LessonReply {
+  if (!topic) return { message: 'Тема не найдена' };
+  const lesson = topic.replace(/\.$/, '');
+  return { text: name ? `${name} / ${lesson}` : lesson };
 }
 
-export function getDetailLessonText(block: HTMLElement): CopyResult {
+export function readSchedule(block: HTMLElement) {
+  const topic = Array.from(block.querySelectorAll('h4'), text).find(line => line.startsWith('Урок:'));
+  return { topic, group: groupName(block) };
+}
+
+type DetailResult = LessonReply & { retry?: boolean };
+
+export function readDetail(block: HTMLElement): DetailResult {
   const header = block.querySelector(':scope > .block-header');
+  const title = Array.from(header?.querySelectorAll('.block-title > div') ?? [], text)
+    .find(line => /^Урок\s/.test(line));
+  const match = title?.match(/^Урок\s*(\([^)]*\))\s*:\s*(.+)$/);
+  if (!header || !match) return { message: 'Тема не найдена', retry: true };
 
-  if (!header) return null;
+  const topic = `Урок: ${match[1]} ${match[2]}`;
+  const group = groupName(header);
+  if (group) return formatLesson(topic, group);
 
-  const group = Array.from(header.querySelectorAll('.block-options > div'))
-    .map(element => normalize(element.textContent ?? ''))
-    .find(text => text.startsWith('Группа:'));
-  const title = Array.from(header.querySelectorAll('.block-title > div'))
-    .map(element => normalize(element.textContent ?? ''))
-    .find(text => /^Урок\s/.test(text));
-
-  if (!title) return null;
-
-  let name = group?.slice('Группа:'.length).trim() ?? '';
-  const match = title.match(/^Урок\s*(\([^)]*\))\s*:\s*(.+)$/);
-  if (!match) return null;
-  if (!name || /^[—–-]$/.test(name)) {
-    const student = getStudent(block);
-    if (student.kind === 'multiple') return { message: 'Несколько учеников. Скопируйте вручную' };
-    if (student.kind === 'unavailable') return { message: 'Откройте вкладку «Прогресс урока»' };
-    if (student.kind === 'empty') return { message: 'Ученик не найден' };
-    if (student.kind !== 'student') return null;
-    name = student.name;
+  const student = getStudent(block);
+  switch (student.kind) {
+    case 'student': return formatLesson(topic, student.name);
+    case 'multiple': return { message: 'Несколько учеников. Скопируйте вручную' };
+    case 'unavailable': return { message: 'Откройте вкладку «Прогресс урока»', retry: true };
+    case 'empty': return { message: 'Ученик не найден', retry: true };
   }
-  return `${name} / Урок: ${match[1]} ${match[2].replace(/\.$/, '')}`;
 }
